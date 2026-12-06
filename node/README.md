@@ -23,9 +23,18 @@ try {
     console.log(woz.peildatum, woz.vastgesteldeWaarde);
   }
 } catch (fout) {
-  if (fout instanceof WozApiError) console.error(fout.status, fout.bericht);
+  // fout.code is stabiel, bijvoorbeeld 'InsufficientCredits' of 'AddressNotFound'
+  if (fout instanceof WozApiError) console.error(fout.status, fout.code, fout.bericht);
   else throw fout;
 }
+```
+
+Testen zonder credits: de fictieve adressen in Proefdorp (postcode 0000 AA) antwoorden altijd
+gratis. `Testlaan 1` is gevonden, `2` geen_woning, `3` geen_waarde, `4A-2` heeft een huisletter en
+toevoeging, en `9` geeft een 404 met code `AddressNotFound`.
+
+```javascript
+await client.adres('Testlaan 1, 0000 AA Proefdorp');
 ```
 
 Perceelgrenzen als GeoJSON meesturen:

@@ -16,17 +16,25 @@
  * hetzelfde adres binnen 7 dagen opnieuw opvragen kost geen extra credit.
  */
 
-const VERSIE = '1.0.3';
+const VERSIE = '1.1.0';
 const STANDAARD_BASIS_URL = 'https://woz-api.nl';
 
-/** Fout van de WOZ API, met de HTTP-status en waar mogelijk de servermelding. */
+/**
+ * Fout van de WOZ API.
+ *
+ * `code` is de stabiele foutcode (bijvoorbeeld 'InsufficientCredits' of 'NonResidential'):
+ * match daarop, niet op de tekst in `bericht`. `detail` is extra toelichting van de server,
+ * soms een object met bijvoorbeeld de link om op te waarderen.
+ */
 export class WozApiError extends Error {
-  constructor(status, bericht, body) {
+  constructor(status, bericht, body, code = null, detail = null) {
     super(`WozApi ${status}: ${bericht}`);
     this.name = 'WozApiError';
     this.status = status;
     this.bericht = bericht;
     this.body = body;
+    this.code = code;
+    this.detail = detail;
   }
 }
 
@@ -104,24 +112,36 @@ export class WozApi {
 
     const tekst = await antwoord.text();
     if (!antwoord.ok) {
-      throw new WozApiError(antwoord.status, melding(tekst, antwoord.statusText), tekst);
+      const { bericht, code, detail } = ontleed(tekst, antwoord.statusText);
+      throw new WozApiError(antwoord.status, bericht, tekst, code, detail);
     }
 
     return tekst ? JSON.parse(tekst) : null;
   }
 }
 
-/** Haalt de servermelding uit een JSON-foutbody; valt terug op de HTTP-statustekst. */
-function melding(body, standaard) {
+/**
+ * Haalt melding, code en detail uit een JSON-foutbody; valt terug op de HTTP-statustekst.
+ * De API zet de melding in "fout". Tot versie 1.1.0 las deze client dat veld niet en toonde hij
+ * bij elke fout alleen de statustekst.
+ */
+function ontleed(body, standaard) {
+  let data;
   try {
-    const data = JSON.parse(body);
-    for (const sleutel of ['message', 'error', 'title', 'detail']) {
-      if (typeof data?.[sleutel] === 'string' && data[sleutel].trim()) return data[sleutel];
-    }
+    data = JSON.parse(body);
   } catch {
-    // geen JSON, dan is de statustekst het beste dat we hebben
+    return { bericht: standaard, code: null, detail: null };
   }
-  return standaard;
+  if (!data || typeof data !== 'object') return { bericht: standaard, code: null, detail: null };
+  const code = typeof data.code === 'string' ? data.code : null;
+  const detail = data.detail ?? null;
+  for (const sleutel of ['fout', 'message', 'error', 'title']) {
+    if (typeof data[sleutel] === 'string' && data[sleutel].trim()) {
+      return { bericht: data[sleutel], code, detail };
+    }
+  }
+  if (typeof detail === 'string' && detail.trim()) return { bericht: detail, code, detail };
+  return { bericht: standaard, code, detail };
 }
 
 export default WozApi;

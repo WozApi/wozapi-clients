@@ -14,10 +14,17 @@ export interface OpvraagOpties {
 }
 
 export declare class WozApiError extends Error {
+  /** HTTP-status; 0 bij een netwerkfout of time-out. */
   readonly status: number;
+  /** De melding van de server, bedoeld voor mensen. */
   readonly bericht: string;
+  /** De ruwe foutrespons. */
   readonly body?: string;
-  constructor(status: number, bericht: string, body?: string);
+  /** Stabiele foutcode, bijvoorbeeld "InsufficientCredits". Match hierop, niet op de tekst. */
+  readonly code: string | null;
+  /** Extra toelichting: tekst, een object (bijvoorbeeld met een opwaardeerlink) of null. */
+  readonly detail: unknown;
+  constructor(status: number, bericht: string, body?: string, code?: string | null, detail?: unknown);
 }
 
 export declare class WozApi {

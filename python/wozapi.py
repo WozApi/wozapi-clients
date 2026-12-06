@@ -24,20 +24,39 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
-__version__ = "1.0.3"
+__version__ = "1.1.0"
 __all__ = ["WozApi", "WozApiError"]
 
 STANDAARD_BASIS_URL = "https://woz-api.nl"
 
 
 class WozApiError(RuntimeError):
-    """Fout van de WOZ API. Bevat de HTTP-status en, indien aanwezig, de servermelding."""
+    """Fout van de WOZ API.
 
-    def __init__(self, status: int, bericht: str, body: str | None = None) -> None:
+    Attributen:
+        status: de HTTP-status (0 bij een netwerkfout).
+        bericht: de melding van de server, bedoeld voor mensen.
+        code: de stabiele foutcode, bijvoorbeeld "InsufficientCredits" of "NonResidential".
+            Match in code hierop, niet op de tekst in bericht.
+        detail: extra toelichting van de server: tekst, een dict (bijvoorbeeld met de link om
+            op te waarderen) of None.
+        body: de ruwe foutrespons.
+    """
+
+    def __init__(
+        self,
+        status: int,
+        bericht: str,
+        body: str | None = None,
+        code: str | None = None,
+        detail: Any = None,
+    ) -> None:
         super().__init__(f"WozApi {status}: {bericht}")
         self.status = status
         self.bericht = bericht
         self.body = body
+        self.code = code
+        self.detail = detail
 
 
 class WozApi:
@@ -109,20 +128,30 @@ class WozApi:
                 return json.loads(antwoord.read().decode("utf-8"))
         except urllib.error.HTTPError as fout:
             body = fout.read().decode("utf-8", errors="replace")
-            raise WozApiError(fout.code, _melding(body, fout.reason), body) from fout
+            bericht, code, detail = _ontleed(body, str(fout.reason))
+            raise WozApiError(fout.code, bericht, body, code, detail) from fout
         except urllib.error.URLError as fout:
             raise WozApiError(0, f"netwerkfout: {fout.reason}") from fout
 
 
-def _melding(body: str, standaard: str) -> str:
-    """Haalt de servermelding uit een JSON-foutbody; valt terug op de HTTP-reden."""
+def _ontleed(body: str, standaard: str) -> tuple[str, str | None, Any]:
+    """Haalt melding, code en detail uit een JSON-foutbody; valt terug op de HTTP-reden.
+
+    De API zet de melding in "fout". Tot versie 1.1.0 las deze client alleen "message",
+    "error", "title" en "detail", en toonde daardoor bij elke fout alleen de HTTP-reden.
+    """
     try:
         data = json.loads(body)
     except (ValueError, TypeError):
-        return standaard
-    if isinstance(data, dict):
-        for sleutel in ("message", "error", "title", "detail"):
-            waarde = data.get(sleutel)
-            if isinstance(waarde, str) and waarde.strip():
-                return waarde
-    return standaard
+        return standaard, None, None
+    if not isinstance(data, dict):
+        return standaard, None, None
+    code = data.get("code") if isinstance(data.get("code"), str) else None
+    detail = data.get("detail")
+    for sleutel in ("fout", "message", "error", "title"):
+        waarde = data.get(sleutel)
+        if isinstance(waarde, str) and waarde.strip():
+            return waarde, code, detail
+    if isinstance(detail, str) and detail.strip():
+        return detail, code, detail
+    return standaard, code, detail

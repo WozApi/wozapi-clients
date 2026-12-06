@@ -33,7 +33,8 @@ try
 }
 catch (WozApiException fout)
 {
-    Console.Error.WriteLine($"{fout.Status}: {fout.Bericht}");
+    // fout.Code is stabiel, bijvoorbeeld "InsufficientCredits" of "AddressNotFound"
+    Console.Error.WriteLine($"{fout.Status} {fout.Code}: {fout.Bericht}");
 }
 ```
 
@@ -65,7 +66,9 @@ niet mee te migreren als er een veld bijkomt.
 
 ## Fouten
 
-Een niet-2xx-respons geeft een `WozApiException` met `Status`, `Bericht` en de ruwe `Body`.
+Een niet-2xx-respons geeft een `WozApiException` met `Status`, `Code` (stabiel, bijvoorbeeld
+`InsufficientCredits`), `Bericht`, `Detail` en de ruwe `Body`. Match in je code op `Code`, niet op de tekst.
+Testen zonder credits kan met de fictieve adressen in Proefdorp, zoals `Testlaan 1, 0000 AA Proefdorp`.
 Het bericht komt uit de servermelding (`fout`, `detail`, `message` of `title`) en valt terug op
 de HTTP-reden als de body geen JSON is.
 

@@ -88,9 +88,9 @@ PyPI en NuGet hebben geen sleutel nodig; daar loopt alles al via OIDC.
 
 ## Versie verhogen
 
-Op vijf plekken, en ze moeten gelijk blijven. Alle vijf staan op 1.0.3: PyPI heeft die versie,
-NuGet en npm krijgen hem zodra hun registry weer voor de workflow open staat (zie hierboven). De
-volgende gezamenlijke versie is 1.0.4.
+Op zes plekken, en ze moeten gelijk blijven. Alle zes staan op 1.1.0 (de foutcode en het detail
+uit de API in de fout, 6 december 2026). PyPI heeft 1.0.3 tot de workflow 1.1.0 publiceert; NuGet en
+npm krijgen hem zodra hun registry weer voor de workflow open staat (zie hierboven).
 
 | Bestand | Veld |
 |---|---|
@@ -99,6 +99,7 @@ volgende gezamenlijke versie is 1.0.4.
 | `dotnet/WozApi.Client.csproj` | `<Version>` |
 | `dotnet/WozApiClient.cs` | constante `Versie`, gaat mee in de User-Agent |
 | `node/index.js` | constante `VERSIE`, gaat mee in de User-Agent |
+| `python/wozapi.py` | `__version__`, gaat mee in de User-Agent |
 
 De twee constanten worden makkelijk vergeten. Loopt er een uit de pas, dan meldt de client een andere
 versie dan er gepubliceerd is.

@@ -25,7 +25,19 @@ try:
     for woz in adres["woz"]:
         print(woz["peildatum"], woz["vastgesteldeWaarde"])
 except WozApiError as fout:
-    print(fout.status, fout.bericht)
+    # fout.code is stabiel, bijvoorbeeld "InsufficientCredits" of "AddressNotFound"
+    print(fout.status, fout.code, fout.bericht)
+```
+
+Testen zonder credits: de fictieve adressen in Proefdorp (postcode 0000 AA) antwoorden altijd
+gratis, met elke `wozStatus` en een 404.
+
+```python
+client.adres("Testlaan 1, 0000 AA Proefdorp")    # gevonden
+client.adres("Testlaan 2, 0000 AA Proefdorp")    # geen_woning
+client.adres("Testlaan 3, 0000 AA Proefdorp")    # geen_waarde
+client.adres("Testlaan 4A-2, 0000 AA Proefdorp") # huisletter en toevoeging
+client.adres("Testlaan 9, 0000 AA Proefdorp")    # WozApiError 404, code AddressNotFound
 ```
 
 Perceelgrenzen als GeoJSON meesturen:
