@@ -74,7 +74,7 @@ de HTTP-reden als de body geen JSON is.
 
 ## Credits
 
-Een gratis account op [woz-api.nl](https://woz-api.nl) geeft 10 credits. 1 credit is 1 uniek
+Een gratis account op [woz-api.nl](https://woz-api.nl) geeft 100 credits. 1 credit is 1 uniek
 adres; hetzelfde adres binnen 7 dagen opnieuw opvragen kost geen extra credit. Het resterende
 saldo staat in de responseheader `X-Credits-Remaining` en is ook op te vragen met
 `CreditsAsync()`.
@@ -88,4 +88,4 @@ MIT.
 EUR 0,59 per credit bij 100 credits, aflopend tot EUR 0,35 bij 1.000 credits, excl. btw. Geen
 abonnement en geen minimale afname, dus een maand zonder opvragingen kost niets. 1 credit is 1
 uniek adres; hetzelfde adres binnen 7 dagen opnieuw opvragen kost geen extra credit. Een gratis
-account geeft 10 credits. De staffel staat op [woz-api.nl/woz-api-prijs](https://woz-api.nl/woz-api-prijs).
+account geeft 100 credits. De staffel staat op [woz-api.nl/woz-api-prijs](https://woz-api.nl/woz-api-prijs).

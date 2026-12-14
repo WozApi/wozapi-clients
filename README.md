@@ -39,7 +39,7 @@ using var adres = await client.AdresAsync("Spuistraat 36C, 1012 TT Amsterdam");
 ```
 
 Een API-key maak je aan op [woz-api.nl](https://woz-api.nl). Een gratis account geeft
-**10 credits**; 1 credit is 1 uniek adres, en hetzelfde adres binnen 7 dagen opnieuw opvragen
+**100 credits**; 1 credit is 1 uniek adres, en hetzelfde adres binnen 7 dagen opnieuw opvragen
 kost geen extra credit.
 
 ## Een lijst adressen
